@@ -1,0 +1,73 @@
+services:
+    # Production: gateway (nginx) + backend + landing
+    gateway:
+        image: nginx:alpine
+        ports:
+            - "${PORT:-8080}:80"
+        volumes:
+            - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+            - landing_static:/var/www/landing:ro
+        depends_on:
+            - backend
+            - landing
+        restart: unless-stopped
+
+    backend:
+        build:
+            context: ./backend
+            dockerfile: Dockerfile
+        image: mc-api-backend:latest
+        expose:
+            - "8080"
+        environment:
+            PORT: 8080
+            ICONS_ZIP: ./icons.zip
+            STATIC_DIR: ""
+        restart: unless-stopped
+
+    landing:
+        build:
+            context: ./landing
+            dockerfile: Dockerfile
+        image: mc-api-landing:latest
+        command: sh -c "cp -r /out/. /var/www/landing/ && exec tail -f /dev/null"
+        volumes:
+            - landing_static:/var/www/landing
+        restart: unless-stopped
+
+    # Dev: backend
+    backend-dev:
+        image: golang:1.24-alpine
+        working_dir: /app
+        command: sh -c "go mod download && go run ."
+        ports:
+            - "8080:8080"
+        environment:
+            PORT: 8080
+            ICONS_ZIP: /app/icons.zip
+            STATIC_DIR: ""
+        volumes:
+            - ./backend:/app
+        profiles:
+            - dev
+
+    # Dev: landing
+    landing-dev:
+        image: node:22-alpine
+        working_dir: /app
+        command: sh -c "npm install && npm run dev"
+        ports:
+            - "3000:3000"
+        environment:
+            NEXT_PUBLIC_API_URL: http://localhost:8080
+        volumes:
+            - ./landing:/app
+            - landing_node_modules:/app/node_modules
+        depends_on:
+            - backend-dev
+        profiles:
+            - dev
+
+volumes:
+    landing_node_modules:
+    landing_static:

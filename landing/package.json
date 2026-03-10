@@ -1,0 +1,28 @@
+{
+    "name": "mc-icons-landing",
+    "version": "1.0.0",
+    "description": "Landing page for MinecraftIconsAPI — free API for Minecraft item and block textures as PNG icons",
+    "author": "S0yora",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/S0yora/MinecraftIconsAPI.git"
+    },
+    "license": "MIT",
+    "private": true,
+    "scripts": {
+        "dev": "next dev",
+        "build": "next build",
+        "start": "next start"
+    },
+    "dependencies": {
+        "next": "^15",
+        "react": "^19",
+        "react-dom": "^19"
+    },
+    "devDependencies": {
+        "@types/node": "^22",
+        "@types/react": "^19",
+        "@types/react-dom": "^19",
+        "typescript": "^5"
+    }
+}

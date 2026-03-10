@@ -1,0 +1,10 @@
+.DS_Store
+.env
+backend/.env*
+!backend/.env.example
+landing/.env*
+!landing/.env.development
+MinecraftIconsAPI
+landing/out/
+landing/.next/
+landing/node_modules/
